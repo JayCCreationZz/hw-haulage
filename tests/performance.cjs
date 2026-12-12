@@ -28,7 +28,7 @@ const assert=require('node:assert/strict');
         apps:[{ref:'HW-0001',history:[]},{ref:'HW-0002',history:[]}]
       })));
       await p.reload();
-      await click('Driver management');
+      await click('Driver Manager');
       await p.locator('[data-report="1"]').click();
       assert.equal(await p.inputValue('#report-driver'),'1');
       await click('Record delivery');

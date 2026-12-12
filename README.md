@@ -16,7 +16,7 @@ The original emblem and nine JPEGs are stored once under assets. The preview fix
 
 ### Browser checks
 
-At 320, 390, 768 and 1440 CSS pixels check all eight destinations, eight Driver Hub buttons and ten Management HQ buttons, Back navigation, horizontal overflow and all nine gallery dialogs. Save a fictional application, accept it, start induction, set probation dates and check the roster. Create a convoy and announcement, join and cancel in Driver Hub, save a profile and reload to check persistence. Repeat on physical devices before release.
+At 320, 390, 768 and 1440 CSS pixels check all eight destinations, eight Driver Hub buttons and eleven Management HQ buttons, Back navigation, horizontal overflow and all nine gallery dialogs. Save a fictional application, accept it, start induction, set probation dates and check the roster. Create a convoy and announcement, join and cancel in Driver Hub, save a profile and reload to check persistence. Repeat on physical devices before release.
 
 The Driver Hub contains the handbook at `#portal/handbook`. Check that old `#rules` bookmarks open it and that Liveries remains a separate panel.
 
@@ -39,3 +39,7 @@ With the same local server and dependencies used for the management checks, run 
 ### Integrations
 
 Open `#management/integrations` to try a fictional delivery conversion. This uses no accounts and writes no records. See [provider setup and tests](INTEGRATIONS.md) for the separate Discord-authenticated reporting app, Supabase database and Trucky receiver. No provider connection has been activated on the public site.
+
+### Driver Manager and Media Manager
+
+Use `#management/drivers` to filter the roster and assign either or both demo duties independently of driving rank. Use `#management/media` to review the nine fleet photos, enter optional driver credits, edit captions and record decisions. The activity log includes role changes and media decisions. All changes remain in this browser. These duties grant no backend access and photo approvals do not alter the public site. Use fictional records only. Run `node tests/managers.cjs` with the local server above.

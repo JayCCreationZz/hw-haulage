@@ -1,15 +1,13 @@
 function showPage() {
   if (location.hash === '#rules') history.replaceState(null, '', '#portal/handbook');
   const handbook = location.hash === '#portal/handbook';
-  const performancePage = location.hash === '#management/performance';
-  const integrationPage = location.hash === '#management/integrations';
-  const id = performancePage || integrationPage ? 'management' : handbook ? 'portal' : location.hash.slice(1);
+  const department = HQ.route();
+  const id = department ? 'management' : handbook ? 'portal' : location.hash.slice(1);
   const page = document.getElementById(id);
   const current = page?.matches('.page') ? page : document.getElementById('home');
   document.querySelectorAll('.page').forEach(el => el.classList.toggle('active', el === current));
-  if (integrationPage) panel('management','links');
-  else if (performancePage) panel('management','performance');
-  else if (id === 'management' && (document.getElementById('performance') || document.getElementById('try-import'))) panel('management','overview');
+  if (department) panel('management',department);
+  else if (id === 'management') panel('management','overview');
   if (handbook) panel('portal', 'handbook');
   else if (id === 'portal' && document.querySelector('#portalbody .handbook-content')) {
     panel('portal', 'overview');
@@ -48,10 +46,10 @@ if(k==='jobs')h='<h3>Delivery history</h3>'+empty('No personal job records avail
 if(k==='events'){h='<h3>Convoy calendar</h3>'+(m?`<form onsubmit="return add('events',this)"><label>Event name</label><input name="title" required><label>Date and time (UK)</label><input name="date" type="datetime-local" required><label>Simulator</label><select name="game"><option>ETS2</option><option>ATS</option></select><label>Route</label><input name="route" required><button>Create demo convoy</button></form>`:'')+(state.events.map((e,i)=>`<div class="entry"><b>${esc(e.title)}</b><p>${esc(e.date)} UK · ${esc(e.game)} · ${esc(e.route)}</p>${m?'<span class="muted">Demo event</span>':`<button onclick="attend(${i})">${state.attendance.includes(i)?'Cancel RSVP':'Join convoy'}</button>`}</div>`).join('')||empty('No demo convoys scheduled.'));}
 if(k==='news'){h='<h3>Company announcements</h3>'+(m?`<form onsubmit="return add('news',this)"><label>Title</label><input name="title" required><label>Message</label><textarea name="message" required></textarea><button>Publish locally</button></form>`:'')+(state.news.map(n=>`<div class="entry"><b>${esc(n.title)}</b><p>${esc(n.message)}</p></div>`).join('')||empty('No announcements yet.'));}
 if(k==='livery')h='<h3>Driver resources</h3>'+empty('Livery downloads require company approval and supplied files. No files have been added.');
-if(k==='roles')h='<h3>Proposed permission structure</h3><p>Owner / Director — full administration</p><p>Recruitment Manager — applications, interviews and onboarding</p><p>Event Manager — convoys</p><p>Driver — personal dashboard</p>'+empty('These roles are proposed; access restrictions are not enforced in this demo.');
+if(k==='roles')h='<h3>Proposed permission structure</h3><p>Owner / Director — full administration</p><p>Recruitment Manager — applications, interviews and onboarding</p><p>Driver Manager — roster, ranks, probation and performance</p><p>Media Manager — fleet captions, driver credits and photo review</p><p>Event Manager — convoys</p><button onclick="panel(\'management\',\'drivers\')">Assign demo roles</button><p>Driver — personal dashboard</p>'+empty('These roles are proposed; access restrictions are not enforced in this demo.');
 if(k==='links')h='<h3>External platforms</h3>'+platforms+empty('Links only. No API or Discord authentication connected.');document.getElementById(p+'body').innerHTML=h;}
 HQ.init();
 if (location.hash !== '#portal/handbook') panel('portal','overview');
-if (!['#management/performance','#management/integrations'].includes(location.hash)) panel('management','overview');
+if (!HQ.route()) panel('management','overview');
 showPage();
 document.querySelector('#application fieldset').disabled = false;
