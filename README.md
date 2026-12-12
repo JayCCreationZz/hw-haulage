@@ -16,4 +16,6 @@ The original emblem and nine JPEGs are stored once under assets. The preview fix
 
 ### Browser checks
 
-At 320, 390, 768 and 1440 CSS pixels check all nine destinations, both sets of seven portal buttons, Back navigation, horizontal overflow and all nine gallery dialogs. Save a fictional application, accept it, start onboarding and check the roster. Create a convoy and announcement, join and cancel in Driver Hub, save a profile and reload to check persistence. Repeat on physical devices before release.
+At 320, 390, 768 and 1440 CSS pixels check all eight destinations, eight Driver Hub buttons and seven Management HQ buttons, Back navigation, horizontal overflow and all nine gallery dialogs. Save a fictional application, accept it, start onboarding and check the roster. Create a convoy and announcement, join and cancel in Driver Hub, save a profile and reload to check persistence. Repeat on physical devices before release.
+
+The Driver Hub contains the handbook at `#portal/handbook`. Check that old `#rules` bookmarks open it and that Liveries remains a separate panel.
