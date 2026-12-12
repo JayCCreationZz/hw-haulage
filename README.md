@@ -35,3 +35,7 @@ Open `#management/performance` or choose Driver performance beside an onboarded 
 Record the cumulative miles, costs and infractions for a job. Use Update delivery to replace its figures or mark it completed. A fine belongs on the infraction only. Totals include the matching in-progress and completed jobs, grouped by currency without conversion. The month filter uses the delivery start date. No live telemetry, external sync or automatic driver data is available.
 
 With the same local server and dependencies used for the management checks, run `node tests/performance.cjs` to exercise driver isolation, examples, calculations, filtering and reloads.
+
+### Integrations
+
+Open `#management/integrations` to try a fictional delivery conversion. This uses no accounts and writes no records. See [provider setup and tests](INTEGRATIONS.md) for the separate Discord-authenticated reporting app, Supabase database and Trucky receiver. No provider connection has been activated on the public site.

@@ -235,6 +235,7 @@ const HQ = (() => {
   });
 
   function render(key,keep=false){
+    if (key !== 'links' && location.hash === '#management/integrations') history.replaceState(null,'','#management');
     if (key !== 'performance' && location.hash === '#management/performance') {
       history.replaceState(null,'','#management');
     }
@@ -246,6 +247,10 @@ const HQ = (() => {
     });
     if(key==='overview') body.innerHTML=overview();
     else if(key==='recruit'||key==='probation') list();
+    else if(key==='links'){
+      history.replaceState(null,'','#management/integrations');
+      renderIntegrations(body);
+    }
     else if(key==='performance'){
       history.replaceState(null,'','#management/performance');
       PerformanceDesk.show();

@@ -1,0 +1,13 @@
+{
+  "name": "hw-private-hq",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node integration-test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@supabase/supabase-js": "^2.120.0",
+    "esbuild": "^0.25.12"
+  }
+}

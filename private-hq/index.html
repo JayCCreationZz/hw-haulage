@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>HW Haulage | Driver reports</title>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="management.css">
+<script defer src="report.js"></script>
+</head>
+<body>
+<header><div class="brand"><img src="emblem.jpg" alt=""><div><b>HW HAULAGE</b><small>MANAGEMENT HQ</small></div></div></header>
+<main class="section" id="management">
+<span class="eyebrow">Trucky · Company 17351</span>
+<h2>Driver reports</h2>
+<p id="status" class="notice" role="status">Checking access…</p>
+<div id="controls" hidden><button id="login">Sign in with Discord</button></div>
+<div id="session" hidden><button id="refresh">Refresh</button><button class="secondary" id="logout">Sign out</button></div>
+<div id="reports" hidden>
+<label for="driver">Driver</label><select id="driver"></select>
+<div id="records"></div></div>
+</main></body></html>

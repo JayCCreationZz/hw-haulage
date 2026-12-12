@@ -1,0 +1,4 @@
+project_id = "hw-haulage"
+[functions.trucky]
+# Third-party POST. The handler requires a separate shared credential.
+verify_jwt = false
