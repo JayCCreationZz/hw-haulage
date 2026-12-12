@@ -30,3 +30,17 @@
   #management aside button {width:100%;margin:0;padding:10px;white-space:normal}
   #management .entry {padding:12px}
 }
+
+#performance .metric strong {font-size:clamp(18px,2vw,24px);font-variant-numeric:tabular-nums}
+#performance .fields {grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+#performance .fields label {margin:0}
+#performance .entry {border-left:3px solid #087dbd}
+#performance details {border-top:1px solid #506579;padding-top:12px;margin-top:10px}
+#performance summary {color:#e7bf65;cursor:pointer;font-weight:bold}
+#performance dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+#performance dt {color:#c1cedc;font-size:14px}
+#performance dd {margin:5px 0;font-variant-numeric:tabular-nums}
+#performance fieldset {padding:12px;margin:8px 0;background:#101c29;border-radius:6px}
+#performance #job-total {font-weight:bold;color:#e7bf65;padding-block:12px}
+#performance .hq-head > * {min-width:0;max-width:100%}
+#performance select {text-overflow:ellipsis}

@@ -57,7 +57,7 @@ const HQ = (() => {
       .sort((x,y)=>y.time.localeCompare(x.time));
     return entries.length ? `<ol class="activity">${entries.map(e=>
       `<li><small>${esc(e.ref)} · ${new Date(e.time).toLocaleString('en-GB',{timeZone:'Europe/London'})} UK</small>${esc(e.text)}</li>`
-    ).join('')}</ol>` : empty('No recruitment activity in this browser yet.');
+    ).join('')}</ol>` : empty('No management activity in this browser yet.');
   }
 
   function row(a,i){
@@ -78,6 +78,9 @@ const HQ = (() => {
       .sort((x,y)=>Number(!!due(y.a))-Number(!!due(x.a)) || y.i-x.i);
     return `<h3>Company overview</h3><div class="metrics">${metrics.map(([title,n,key])=>
       `<button class="metric" data-action="${key}">${title}<strong>${n}</strong></button>`).join('')}</div>
+      <div class="entry hq-head"><div><h3>Driver performance</h3>
+      <small>Miles, infractions and delivery costs · Local records</small></div>
+      <button onclick="panel('management','performance')">View deliveries</button></div>
       <div class="entry"><div class="hq-head"><h3>Recruitment desk</h3>${action('recruit','All applications',true)}</div>
       <p>${count(stages[2])} interviews scheduled · ${apps.filter(due).length} probation reviews due</p>
       ${tasks.slice(0,5).map(({a,i})=>row(a,i)).join('') || '<p>No open applications. Try the workflow with a fictional driver.</p>'}
@@ -112,6 +115,8 @@ const HQ = (() => {
       const trial=a?.status===stages[5];
       return `<div class="entry"><div class="hq-head"><b>${esc(d.name)}</b>${a?openButton(state.apps.indexOf(a)):''}</div>
         <small>${esc(d.game)} · ${esc(a?.ref)}</small>
+        ${PerformanceDesk.summary(d)}
+        <button class="secondary" data-report="${i}">Driver performance</button>
         ${trial?'Probationary driver · Awaiting approval':`<label>Rank<select data-rank="${i}">${options([...new Set([d.rank,...ranks])],d.rank)}</select></label>`}</div>`;
     }).join('') || empty('Drivers appear here when probation starts.'));
   }
@@ -196,6 +201,10 @@ const HQ = (() => {
   });
 
   body.addEventListener('click',e=>{
+    if(e.target.matches('[data-report]')){
+      PerformanceDesk.select(Number(e.target.dataset.report));
+      return panel('management','performance');
+    }
     const key=e.target.closest('[data-action]')?.dataset.action;
     if(!key) return;
     if(key==='apply') return go('recruitment');
@@ -226,6 +235,9 @@ const HQ = (() => {
   });
 
   function render(key,keep=false){
+    if (key !== 'performance' && location.hash === '#management/performance') {
+      history.replaceState(null,'','#management');
+    }
     section=key;
     if(!keep) query=filter='';
     document.querySelectorAll('#management [data-section]').forEach(btn=>{
@@ -234,8 +246,12 @@ const HQ = (() => {
     });
     if(key==='overview') body.innerHTML=overview();
     else if(key==='recruit'||key==='probation') list();
+    else if(key==='performance'){
+      history.replaceState(null,'','#management/performance');
+      PerformanceDesk.show();
+    }
     else if(key==='drivers') body.innerHTML=drivers();
-    else if(key==='activity') body.innerHTML='<h3>Recruitment activity</h3><p>Local demo history · Editable browser data</p>'+timeline(state.apps);
+    else if(key==='activity') body.innerHTML='<h3>Management activity</h3><p>Local demo history · Editable browser data</p>'+timeline(state.apps);
     else return false;
     return true;
   }
