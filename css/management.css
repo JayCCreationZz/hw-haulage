@@ -1,0 +1,32 @@
+#management {max-width:1440px;padding:32px 5% 60px}
+#management .hq-head {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#management h2,#management h3 {margin:6px 0}
+#management h4 {margin:0 0 12px}
+#management .notice {margin:12px 0 22px}
+#management aside [aria-current] {border-left:4px solid #e7bf65;background:#134568}
+#management button:hover {filter:brightness(1.2)}
+#management button:focus-visible {outline:3px solid white;outline-offset:2px}
+#management button:not(.secondary):not(aside button):not(.metric) {background:#086da4}
+#management .badge {display:inline-block;font-size:13px;font-weight:700;color:#f3d68f;background:#302c23;border:1px solid #74603b;border-radius:4px;padding:5px 9px}
+#management .metrics,#management .fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin:14px 0}
+#management .metric {text-align:left;margin:0;padding:16px;background:#192a3b;border:1px solid #34495b;border-top:3px solid #087dbd}
+#management .metric strong {display:block;color:#e7bf65;font-size:30px;margin-top:6px}
+#management .row {padding:14px 0;border-bottom:1px solid #34495b}
+#management small {display:block;color:#c1cedc;margin:5px 0;line-height:1.5}
+#management form {max-width:none}
+#management label {min-width:0}
+#management label :is(input,select,textarea) {margin-top:6px;max-width:100%;min-width:0}
+#management .entry select {max-width:none}
+#management .entry p {margin:6px 0}
+#management .entry {padding:20px}
+#management .entry .secondary {background:#101c29}
+#management .activity {padding-left:20px;line-height:1.5}
+#management .activity li {margin:12px 0}
+@media(max-width:800px){
+  #management .workspace {grid-template-columns:minmax(0,1fr)}
+  #management .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #management .metric {padding:12px}
+  #management aside {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #management aside button {width:100%;margin:0;padding:10px;white-space:normal}
+  #management .entry {padding:12px}
+}
