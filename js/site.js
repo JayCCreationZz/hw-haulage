@@ -2,12 +2,14 @@ function showPage() {
   if (location.hash === '#rules') history.replaceState(null, '', '#portal/handbook');
   const handbook = location.hash === '#portal/handbook';
   const performancePage = location.hash === '#management/performance';
-  const id = performancePage ? 'management' : handbook ? 'portal' : location.hash.slice(1);
+  const integrationPage = location.hash === '#management/integrations';
+  const id = performancePage || integrationPage ? 'management' : handbook ? 'portal' : location.hash.slice(1);
   const page = document.getElementById(id);
   const current = page?.matches('.page') ? page : document.getElementById('home');
   document.querySelectorAll('.page').forEach(el => el.classList.toggle('active', el === current));
-  if (performancePage) panel('management','performance');
-  else if (id === 'management' && document.getElementById('performance')) panel('management','overview');
+  if (integrationPage) panel('management','links');
+  else if (performancePage) panel('management','performance');
+  else if (id === 'management' && (document.getElementById('performance') || document.getElementById('try-import'))) panel('management','overview');
   if (handbook) panel('portal', 'handbook');
   else if (id === 'portal' && document.querySelector('#portalbody .handbook-content')) {
     panel('portal', 'overview');
@@ -50,6 +52,6 @@ if(k==='roles')h='<h3>Proposed permission structure</h3><p>Owner / Director — 
 if(k==='links')h='<h3>External platforms</h3>'+platforms+empty('Links only. No API or Discord authentication connected.');document.getElementById(p+'body').innerHTML=h;}
 HQ.init();
 if (location.hash !== '#portal/handbook') panel('portal','overview');
-if (location.hash !== '#management/performance') panel('management','overview');
+if (!['#management/performance','#management/integrations'].includes(location.hash)) panel('management','overview');
 showPage();
 document.querySelector('#application fieldset').disabled = false;
