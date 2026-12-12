@@ -78,6 +78,7 @@ const HQ = (() => {
       .sort((x,y)=>Number(!!due(y.a))-Number(!!due(x.a)) || y.i-x.i);
     return `<h3>Company overview</h3><div class="metrics">${metrics.map(([title,n,key])=>
       `<button class="metric" data-action="${key}">${title}<strong>${n}</strong></button>`).join('')}</div>
+      <div class="hq-head">${action('drivers','Manage drivers',true)}${action('media','Review media',true)}</div>
       <div class="entry hq-head"><div><h3>Driver performance</h3>
       <small>Miles, infractions and delivery costs · Local records</small></div>
       <button onclick="panel('management','performance')">View deliveries</button></div>
@@ -109,17 +110,121 @@ const HQ = (() => {
     update();
   }
 
-  function drivers(){
-    return '<h3>Driver roster</h3>' + (state.drivers.map((d,i)=>{
-      const a=state.apps[d.app];
-      const trial=a?.status===stages[5];
-      return `<div class="entry"><div class="hq-head"><b>${esc(d.name)}</b>${a?openButton(state.apps.indexOf(a)):''}</div>
-        <small>${esc(d.game)} · ${esc(a?.ref)}</small>
-        ${PerformanceDesk.summary(d)}
-        <button class="secondary" data-report="${i}">Driver performance</button>
-        ${trial?'Probationary driver · Awaiting approval':`<label>Rank<select data-rank="${i}">${options([...new Set([d.rank,...ranks])],d.rank)}</select></label>`}</div>`;
-    }).join('') || empty('Drivers appear here when probation starts.'));
+  const routes={
+    drivers:'#management/drivers',media:'#management/media',
+    links:'#management/integrations',performance:'#management/performance'
+  };
+  const route=()=>Object.keys(routes).find(key=>routes[key]===location.hash);
+  const duties=['Driver Manager','Media Manager'];
+
+  function team(role){
+    const names=state.drivers.filter(d=>d.duties?.includes(role)).map(d=>esc(d.name));
+    return `<small>Assigned staff · ${names.join(', ')||'Unassigned'}</small>`;
   }
+
+  function drivers(){
+    body.innerHTML=`<h3>Driver Manager</h3><div id="driver-team">${team(duties[0])}</div>
+      <div class="fields">
+        <label>Search roster<input id="roster-query" type="search" placeholder="Driver or reference"></label>
+        <label>Show<select id="roster-type"><option>All drivers</option>${options(['On probation','Active',...duties])}</select></label>
+      </div>
+      <small>Demo roles are separate from rank. Assigning a role does not grant account access.</small>
+      <div id="roster-list"></div>`;
+    const search=body.querySelector('#roster-query');
+    const group=body.querySelector('#roster-type');
+    function update(){
+      const rows=state.drivers.map((d,i)=>{
+        const a=state.apps[d.app];
+        const trial=a?.status===stages[5];
+        const term=search.value.trim().toLowerCase();
+        if(![d.name,a?.ref].some(v=>String(v||'').toLowerCase().includes(term))) return '';
+        if(group.value!=='All drivers' && group.value!==(trial?'On probation':'Active')
+            && !d.duties?.includes(group.value)) return '';
+        return `<div class="entry">
+          <div class="hq-head"><b>${esc(d.name)}</b><span class="badge">${trial?'On probation':'Active'}</span></div>
+          <small>${esc(d.game)} · ${esc(a?.ref)}</small>
+          ${PerformanceDesk.summary(d)}
+          ${a?openButton(d.app):''}
+          <button class="secondary" data-report="${i}">Driver performance</button>
+          ${trial?`<p>Probationary driver · Review ${esc(ukDate(a.end))}</p>`:
+            `<label>Rank<select data-rank="${i}">${options([...new Set([d.rank,...ranks])],d.rank)}</select></label>`}
+          <fieldset class="duties"><legend>Demo staff roles</legend>
+          ${duties.map(role=>`<label><input type="checkbox" data-duty="${i}" value="${role}"
+            ${d.duties?.includes(role)?'checked':''}> ${role}</label>`).join('')}
+          </fieldset></div>`;
+      }).join('');
+      body.querySelector('#roster-list').innerHTML=rows || (state.drivers.length
+        ? empty('No drivers match these filters.')
+        : empty('Drivers appear here when probation starts.')+action('recruit','Open recruitment'));
+    }
+    search.oninput=group.onchange=update;
+    body.querySelector('#roster-list').addEventListener('duties-changed',()=>{
+      body.querySelector('#driver-team').innerHTML=team(duties[0]);
+      if(duties.includes(group.value)) update();
+    });
+    update();
+  }
+
+  function media(){
+    const photos=[...document.querySelectorAll('#fleet .card')].map(card=>{
+      const img=card.querySelector('img');
+      return {src:img.getAttribute('src'),title:card.querySelector('h3').textContent};
+    });
+    const statuses=['Unreviewed','In review','Approved','Changes requested'];
+    const details=photo=>state.media?.[photo.src]||{caption:photo.title,status:statuses[0]};
+    body.innerHTML=`<h3>Media Manager</h3>${team(duties[1])}
+      <p>Review fleet photographs and record driver credits. Changes stay in this browser. Approval does not publish to the website.</p>
+      <label>Review status<select id="media-filter"><option>All photos</option>${options(statuses)}</select></label>
+      <div id="media-content"></div>`;
+    const filter=body.querySelector('#media-filter');
+    const content=body.querySelector('#media-content');
+    function list(message=''){
+      const cards=photos.map((photo,i)=>{
+        const item=details(photo);
+        if(filter.value!=='All photos' && item.status!==filter.value) return '';
+        return `<article class="card"><img src="${photo.src}" alt="${esc(photo.title)}">
+          <div><span class="badge">${esc(item.status)}</span>
+          <h4>${esc(item.caption)}</h4><small>Driver · ${esc(item.credit||'Uncredited')}</small>
+          <button type="button" data-photo="${i}">Review photo ${i+1}</button></div></article>`;
+      }).join('');
+      content.innerHTML=`<p role="status">${esc(message)}</p><div class="media-grid">${cards||empty('No photos at this stage.')}</div>`;
+      content.querySelectorAll('[data-photo]').forEach(btn=>btn.onclick=()=>edit(photos[btn.dataset.photo]));
+    }
+    function edit(photo){
+      const item=details(photo);
+      filter.disabled=true;
+      content.innerHTML=`<form class="entry media-editor">
+        <img src="${photo.src}" alt="${esc(photo.title)}">
+        <label>Caption<input name="caption" maxlength="120" required value="${esc(item.caption)}"></label>
+        <label>Driver credit<input name="credit" maxlength="80" value="${esc(item.credit)}" placeholder="Leave blank if unknown"></label>
+        <label>Decision<select name="decision">${options(statuses,item.status)}</select></label>
+        <label>Review notes<textarea name="notes" rows="3" maxlength="600">${esc(item.notes)}</textarea></label>
+        <button>Save review</button><button type="button" class="secondary">Cancel</button>
+      </form>`;
+      const form=content.querySelector('form');
+      form.scrollIntoView({block:'start'});
+      form.querySelector('.secondary').onclick=()=>{filter.disabled=false;list()};
+      form.elements.caption.oninput=e=>e.target.setCustomValidity(e.target.value.trim()?'':'Enter a caption.');
+      form.onsubmit=e=>{
+        e.preventDefault();
+        const data=new FormData(form);
+        const caption=data.get('caption').trim();
+        if(!caption) return;
+        const status=data.get('decision');
+        state.media??={};
+        state.media[photo.src]={caption,status,credit:data.get('credit').trim(),notes:data.get('notes').trim()};
+        state.mediaHistory??=[];
+        state.mediaHistory.push({time:new Date().toISOString(),text:photo.title+' · '+status});
+        save();
+        filter.disabled=false;
+        list('Review saved locally · '+status);
+        content.scrollIntoView({block:'start'});
+      };
+    }
+    filter.onchange=()=>list();
+    list();
+  }
+
   function workflow(a){
     const stage=stages.indexOf(a.status);
     if(stage===0) return action('review','Start review');
@@ -193,6 +298,19 @@ const HQ = (() => {
     }
   });
   body.addEventListener('change',e=>{
+    if(e.target.matches('[data-duty]')){
+      const d=state.drivers[e.target.dataset.duty];
+      const duties=new Set(d.duties||[]);
+      const role=e.target.value;
+      if(e.target.checked) duties.add(role);
+      else duties.delete(role);
+      d.duties=[...duties];
+      const a=state.apps[d.app];
+      if(a) log(a,(e.target.checked?'Assigned ':'Removed ')+role);
+      save();
+      e.target.dispatchEvent(new Event('duties-changed',{bubbles:true}));
+      return;
+    }
     if(!e.target.matches('[data-rank]')) return;
     const d=state.drivers[e.target.dataset.rank];
     d.rank=e.target.value;
@@ -213,7 +331,7 @@ const HQ = (() => {
       filter=stages[0];
       return list();
     }
-    if(['events','news','drivers','recruit','probation'].includes(key)) return panel('management',key);
+    if(['media','events','news','drivers','recruit','probation'].includes(key)) return panel('management',key);
     if(key.startsWith('open-')){
       record(Number(key.slice(5)));
       body.scrollIntoView({block:'start'});
@@ -235,10 +353,9 @@ const HQ = (() => {
   });
 
   function render(key,keep=false){
-    if (key !== 'links' && location.hash === '#management/integrations') history.replaceState(null,'','#management');
-    if (key !== 'performance' && location.hash === '#management/performance') {
-      history.replaceState(null,'','#management');
-    }
+    const hash=routes[key];
+    if(hash && location.hash!==hash) history.replaceState(null,'',hash);
+    else if(!hash && route()) history.replaceState(null,'','#management');
     section=key;
     if(!keep) query=filter='';
     document.querySelectorAll('#management [data-section]').forEach(btn=>{
@@ -248,17 +365,16 @@ const HQ = (() => {
     if(key==='overview') body.innerHTML=overview();
     else if(key==='recruit'||key==='probation') list();
     else if(key==='links'){
-      history.replaceState(null,'','#management/integrations');
       renderIntegrations(body);
     }
     else if(key==='performance'){
-      history.replaceState(null,'','#management/performance');
       PerformanceDesk.show();
     }
-    else if(key==='drivers') body.innerHTML=drivers();
-    else if(key==='activity') body.innerHTML='<h3>Management activity</h3><p>Local demo history · Editable browser data</p>'+timeline(state.apps);
+    else if(key==='drivers') drivers();
+    else if(key==='media') media();
+    else if(key==='activity') body.innerHTML='<h3>Management activity</h3><p>Local demo history · Editable browser data</p>'+timeline([...state.apps,{ref:'Media Manager',history:state.mediaHistory||[]}]);
     else return false;
     return true;
   }
-  return {init,render};
+  return {init,render,route};
 })();

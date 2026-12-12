@@ -44,3 +44,12 @@
 #performance #job-total {font-weight:bold;color:#e7bf65;padding-block:12px}
 #performance .hq-head > * {min-width:0;max-width:100%}
 #performance select {text-overflow:ellipsis}
+
+#management .duties {margin-top:18px;display:flex;flex-wrap:wrap;gap:12px}
+#management .duties legend {color:#e7bf65}
+#management .duties label {display:flex;align-items:center;gap:8px;margin:8px 0;cursor:pointer}
+#management .duties input {width:20px;height:20px;margin:0;accent-color:#087dbd}
+.media-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+#management .media-grid img {aspect-ratio:16/9;height:auto;object-fit:contain;background:#0b1420}
+#management .media-grid h4 {margin:12px 0 6px}
+.media-editor img {display:block;width:100%;max-height:45vh;object-fit:contain;background:#0b1420}
